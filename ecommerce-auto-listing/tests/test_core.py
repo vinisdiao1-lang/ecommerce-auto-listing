@@ -136,6 +136,25 @@ class TestValidator(unittest.TestCase):
             require_valid(product)
 
 
+class TestPlatformAdapters(unittest.TestCase):
+    """平台适配器实现状态测试。"""
+
+    def test_yxlz_implemented(self):
+        from platforms.yxlz import YxlzAdapter
+
+        adapter = YxlzAdapter.__new__(YxlzAdapter)
+        self.assertTrue(adapter.implemented)
+        self.assertEqual(adapter.platform_id, "yxlz")
+        self.assertIn("自动上架", adapter.capabilities)
+
+    def test_registry_lists_yxlz(self):
+        from platforms.registry import list_platforms
+
+        platforms = {p["id"]: p for p in list_platforms()}
+        self.assertIn("yxlz", platforms)
+        self.assertTrue(platforms["yxlz"]["implemented"])
+
+
 class TestTaskManager(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()

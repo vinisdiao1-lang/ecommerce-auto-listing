@@ -58,7 +58,7 @@ python3 scripts/run.py batch --platform ktt --batch-dir /path/to/batch --mode dr
 | 抖店 douyin | 已实现 | 单 SKU 服装→女装→棉衣 草稿（已验证） |
 | 快团团 kuaituantuan | 已实现 | 商品库入库 + 团购图文（已验证） |
 | 聚水潭 jushuitan | 待实现 | — |
-| 优享丽州 yxlz | 会话接入 | inspect 可用，自动上架待实现 |
+| 优享丽州 yxlz | 已实现 | 会话绑定 + 自动上架（已验证，单 SKU 单产品图） |
 
 ## 标准 JSON 输入输出
 

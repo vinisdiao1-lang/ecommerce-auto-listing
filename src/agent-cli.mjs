@@ -17,12 +17,12 @@ const local = join(root, '.local');
 const workBuddy = process.env.WORKBUDDY_APP || '/Applications/WorkBuddy.app';
 const cliPath = join(workBuddy, 'Contents/Resources/app.asar.unpacked/cli/bin/codebuddy');
 const actions = ['doctor', 'status', 'material', 'plan', 'generate', 'draft', 'ktt-library', 'ktt-group', 'inspect',
-  'draft-readback', 'task-show', 'task-resume', 'task-analyze', 'acceptance'];
+  'draft-readback', 'task-show', 'task-resume', 'task-analyze', 'acceptance', 'yxlz-listing'];
 const platforms = {
   doudian: { remote: 'verified-single-sku-apparel-draft' },
   ktt: { remote: 'library-verified-group-preview-unverified' },
   jushuitan: { remote: 'not-implemented' },
-  yxlz: { remote: 'session-bound-listing-not-implemented' },
+  yxlz: { remote: 'listing-verified' },
 };
 
 function required(value, label) {
@@ -166,10 +166,23 @@ async function dispatch(action, input, step) {
         space: binding.space ?? null,
         page: binding.page ?? null,
         shop: binding.shop ?? null,
-        reason: '优享丽州会话已可用于人工核对，自动上架流程尚未开发。',
+        reason: '优享丽州会话已绑定，可执行自动上架（yxlz-listing）。',
       };
     });
-    return { state: 'blocked', reason: 'YXLZ_LISTING_NOT_IMPLEMENTED', detailMessage: '优享丽州会话已绑定，自动上架流程尚未开发。' };
+    if (action === 'yxlz-listing') {
+      const args = await step('read-shared-platform-binding', () => target(platform, input));
+      const directory = folder(input);
+      const kind = input.kind ?? 'source';
+      const product = await step('read-listing-material', () => (kind === 'prepared' ? readProduct : readSourceProduct)(directory));
+      if (input.execute !== true) {
+        const { yxlzListingInput } = await import('./ego-yxlz-listing.mjs');
+        const payload = yxlzListingInput(product);
+        return { state: 'simulated', title: payload.title, image: payload.imagePath, price: payload.price, stock: payload.stock };
+      }
+      const { listToYxlz } = await import('./ego-yxlz-listing.mjs');
+      return step('save-yxlz-listing', () => listToYxlz({ product, args }));
+    }
+    return { state: 'blocked', reason: 'YXLZ_ACTION_UNKNOWN', detailMessage: `优享丽州不支持动作「${action}」。` };
   }
   if (action === 'plan' || action === 'generate') {
     const { runPipeline } = await import('./pipeline.mjs');

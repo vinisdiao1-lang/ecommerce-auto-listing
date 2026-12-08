@@ -32,7 +32,7 @@ ecommerce-auto-listing/
 │   ├── douyin.py             # 抖店
 │   ├── kuaituantuan.py       # 快团团
 │   ├── jushuitan.py          # 聚水潭（待实现）
-│   ├── yxlz.py               # 优享丽州（会话接入）
+│   ├── yxlz.py               # 优享丽州（自动上架）
 │   └── registry.py           # 平台注册表
 ├── adapters/                 # 宿主适配器
 │   ├── codex.py
@@ -55,7 +55,7 @@ ecommerce-auto-listing/
 - 抖店：单 SKU 服装→女装→棉衣 草稿（已验证）
 - 快团团：商品库入库 + 团购图文（已验证）
 - 聚水潭：待实现
-- 优享丽州：会话接入，自动上架待实现
+- 优享丽州：会话绑定 + 自动上架（已验证，单 SKU 单产品图）
 
 ## 三种模式
 
