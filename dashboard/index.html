@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>商品上架工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="商品上架工作台首页">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>商品上架工作台</span>
+      </a>
+      <span class="local-label"><span class="local-dot" aria-hidden="true"></span> 本地工作台</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">创建商品任务</h1>
+        <p>填好商品资料，交给 Codex 处理素材和平台任务。</p>
+      </div>
+      <div class="intro-aside">正式发布由你逐件授权</div>
+    </section>
+
+    <div class="workspace">
+      <section class="editor card" aria-labelledby="editor-title">
+        <div class="editor-heading">
+          <h2 id="editor-title">商品资料</h2>
+        </div>
+          <form id="product-form">
+            <section class="catalog-section" aria-labelledby="catalog-title">
+              <div class="catalog-head">
+                <div>
+                  <h3 id="catalog-title">产品目录</h3>
+                  <p class="field-note">按分类保存同款商品资料，下次套用模板后直接换图。</p>
+                </div>
+                <button type="button" class="button catalog-save" id="open-save-template">保存为模板</button>
+              </div>
+              <div class="catalog-controls">
+                <div class="field">
+                  <label for="catalog-category">目录分类</label>
+                  <select id="catalog-category"><option value="">正在读取…</option></select>
+                </div>
+                <div class="field">
+                  <label for="catalog-template">商品模板</label>
+                  <select id="catalog-template" disabled><option value="">选择商品模板</option></select>
+                </div>
+                <button type="button" class="button catalog-apply" id="apply-template" disabled>套用模板</button>
+              </div>
+              <p class="field-note" id="catalog-message" role="status"></p>
+            </section>
+            <div class="editor-body">
+              <div class="product-media">
+                <fieldset class="specs asset-modes">
+                  <legend>商品素材</legend>
+                  <div class="mode-options">
+                    <label><input type="radio" name="assetMode" value="ai" checked><span>琳琅 AI 出图</span></label>
+                    <label><input type="radio" name="assetMode" value="ready"><span>使用现成素材</span></label>
+                  </div>
+                  <p class="field-note" id="asset-mode-note">默认主图 1:1，详情图 9:16。产品图与设计参考图合计最多 6 张。</p>
+                </fieldset>
+                <div class="source-media" id="source-media"></div>
+                <p class="field-note">支持 PNG、JPEG，单张不超过 10 MB。点击缩略图可替换。</p>
+                <p class="file-error" id="source-limit-message" role="status"></p>
+                <div id="prepared-media" class="prepared-media" hidden></div>
+                <details id="ai-product-analysis" class="editorial-fields">
+                  <summary>产品分析</summary>
+                  <p class="field-note">出图前需分析产品。留空可先登记，复制任务给 Codex 或 WorkBuddy 分析。</p>
+                  <div class="field"><label for="ai-features">已核实产品特点</label><textarea id="ai-features" name="aiFeatures" maxlength="1000"></textarea></div>
+                  <div class="field"><label for="ai-scenario">目标人群与使用痛点</label><textarea id="ai-scenario" name="aiScenario" maxlength="500"></textarea></div>
+                  <div class="field"><label for="ai-unknowns">待核实信息（选填）</label><textarea id="ai-unknowns" name="aiUnknowns" maxlength="500"></textarea></div>
+                </details>
+              </div>
+
+              <div class="product-fields">
+                <div class="field platform-field">
+                  <label for="platform">目标平台</label>
+                  <select id="platform" name="platform" aria-describedby="selected-platform-state">
+                    <option value="doudian">抖店</option>
+                    <option value="ktt">快团团</option>
+                  </select>
+                  <p id="selected-platform-state" class="platform-state" aria-live="polite">正在检查连接…</p>
+                </div>
+                <div class="field">
+                  <label for="title">商品标题</label>
+                  <input id="title" name="title" type="text" placeholder="填写商品标题" required>
+                </div>
+                <div class="field">
+                  <label for="category">商品类目</label>
+                  <input id="category" name="category" type="text" placeholder="一级类目 &gt; 二级类目" required>
+                </div>
+                <div class="field">
+                  <label for="merchant-code">商家编码</label>
+                  <input id="merchant-code" name="merchantCode" type="text" placeholder="填写商家商品编码" required>
+                  <div id="image-identity-option" class="image-identity" hidden>
+                    <label><input id="image-identity" type="checkbox">按图片区分新品</label>
+                    <p class="field-note" id="image-identity-help">同组图片使用同一编码，不同图片会为标题和商家编码加上识别后缀。</p>
+                  </div>
+                </div>
+                <div class="field-pair">
+                  <div class="field">
+                    <label for="price">销售价</label>
+                    <div class="input-affix"><span aria-hidden="true">¥</span><input id="price" name="price" type="text" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" placeholder="0.00" required aria-describedby="price-help"></div>
+                    <span id="price-help" class="screen-reader">人民币金额，最多两位小数</span>
+                  </div>
+                  <div class="field">
+                    <label for="stock">库存</label>
+                    <div class="input-affix input-suffix"><input id="stock" name="stock" type="text" inputmode="numeric" pattern="[0-9]+" placeholder="0" required><span aria-hidden="true">件</span></div>
+                  </div>
+                </div>
+
+                <fieldset class="specs">
+                  <legend>SKU 规格 <span>选填</span></legend>
+                  <div id="specs" class="spec-rows"></div>
+                  <button class="text-button add-spec" id="add-spec" type="button">＋ 添加规格</button>
+                </fieldset>
+                <fieldset class="specs">
+                  <legend>自定义信息 <span>选填</span></legend>
+                  <div id="custom-info" class="spec-rows"></div>
+                  <button class="text-button add-spec" id="add-custom-info" type="button">＋ 添加自定义信息</button>
+                </fieldset>
+              </div>
+            </div>
+
+            <section class="attachment-section" aria-labelledby="attachments-title">
+              <div class="attachment-heading">
+                <h3 id="attachments-title">资质及自定义附件 <span>选填</span></h3>
+                <button class="text-button add-spec" id="add-attachment" type="button">＋ 添加自定义附件</button>
+              </div>
+              <p class="field-note">附件随任务保存。支持 PNG、JPEG、PDF，每类最多 20 个。单文件不超过 10 MB，任务文件合计不超过 60 MB。</p>
+              <div id="attachment-groups" class="attachment-groups"></div>
+            </section>
+
+            <div class="editor-footer">
+              <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+              <div class="actions">
+                <button type="submit" id="handoff-button" class="button primary" disabled>交给 Codex <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+          </form>
+      </section>
+
+      <aside class="connections card" aria-labelledby="connection-title">
+        <div class="connections-head">
+          <h2 id="connection-title">店铺连接</h2>
+          <button class="text-button" type="button" id="refresh-status">刷新</button>
+        </div>
+        <div id="connections-list" class="connections-list" aria-live="polite"></div>
+      </aside>
+    </div>
+
+    <section class="jobs card" aria-labelledby="jobs-title">
+      <div class="jobs-heading">
+        <h2 id="jobs-title">最近任务</h2>
+        <span id="job-count" class="job-count"></span>
+      </div>
+      <div id="jobs-wrap" class="table-wrap" hidden>
+        <table>
+          <thead><tr><th scope="col">商品</th><th scope="col">平台</th><th scope="col">状态</th><th scope="col">处理说明</th><th scope="col">创建时间</th><th scope="col">交接</th></tr></thead>
+          <tbody id="jobs-body"></tbody>
+        </table>
+      </div>
+      <p id="jobs-empty" class="jobs-empty">正在读取任务…</p>
+    </section>
+  </main>
+  <dialog id="ktt-group-dialog" aria-labelledby="ktt-group-title">
+    <form id="ktt-group-form">
+      <h2 id="ktt-group-title">编辑快团团图文</h2>
+      <p class="field-note" id="ktt-group-product"></p>
+      <div class="field">
+        <label for="ktt-activity-title">活动标题</label>
+        <input id="ktt-activity-title" name="title" maxlength="200" required>
+      </div>
+      <div class="field"><label for="ktt-features">已核实产品特点</label><textarea id="ktt-features" name="features" maxlength="1000" required></textarea></div>
+      <div class="field"><label for="ktt-scenario">目标人群、真实场景与选购顾虑</label><textarea id="ktt-scenario" name="scenario" maxlength="500" required></textarea></div>
+      <div class="field"><label for="ktt-opening">开场 · 场景和痛点</label><textarea id="ktt-opening" name="opening" maxlength="1000" required></textarea></div>
+      <div class="field"><label for="ktt-recommendation">推荐 · 真实特点如何回应痛点</label><textarea id="ktt-recommendation" name="recommendation" maxlength="1000" required></textarea></div>
+      <div class="field"><label for="ktt-tips">收尾 · 规格或选购提示</label><textarea id="ktt-tips" name="tips" maxlength="1000" required></textarea></div>
+      <p class="field-note">按开场、主图、推荐理由、详情图、选购提示排版。用真实特点回应选购顾虑，可适当加贴合场景的表情。</p>
+      <p class="form-message" id="ktt-group-message" role="status"></p>
+      <div class="catalog-dialog-actions">
+        <button id="ktt-group-close" type="button" class="button">关闭</button>
+        <button id="ktt-group-submit" type="submit" class="button primary">打开并填写</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="catalog-dialog" aria-labelledby="catalog-dialog-title">
+    <form id="catalog-save-form">
+      <h2 id="catalog-dialog-title">保存商品模板</h2>
+      <p class="field-note">保存表单里的通用信息和附件类别。图片和附件文件随单个商品任务保存。</p>
+      <div class="field">
+        <label for="save-category">目录分类</label>
+        <input id="save-category" name="category" list="catalog-categories" maxlength="60" placeholder="例如 冬季女装" required>
+        <datalist id="catalog-categories"></datalist>
+      </div>
+      <div class="field">
+        <label for="save-name">模板名称</label>
+        <input id="save-name" name="name" maxlength="80" placeholder="例如 短款棉服" required>
+      </div>
+      <p class="file-error" id="catalog-dialog-message" role="status"></p>
+      <div class="catalog-dialog-actions">
+        <button class="button" type="button" id="cancel-save-template">取消</button>
+        <button class="button" type="submit" value="update" id="update-template" hidden>更新原模板</button>
+        <button class="button primary" type="submit" value="create">保存为新模板</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="copy-dialog" aria-labelledby="copy-title">
+    <form method="dialog">
+      <h2 id="copy-title">复制任务给 Codex</h2>
+      <textarea id="copy-text" aria-label="任务交接摘要" readonly></textarea>
+      <button class="button primary" type="submit">关闭</button>
+    </form>
+  </dialog>
+  <div id="copy-announcement" class="screen-reader" role="status"></div>
+</body>
+</html>

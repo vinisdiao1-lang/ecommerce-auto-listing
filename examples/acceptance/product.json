@@ -1,0 +1,20 @@
+{
+  "spu": "PORTABLE-DEMO",
+  "title": "本机验收商品",
+  "categoryPath": [
+    "服装",
+    "女装",
+    "棉衣"
+  ],
+  "skus": [
+    {
+      "code": "PORTABLE-DEMO-M",
+      "specs": {
+        "颜色": "灰色",
+        "尺码": "M"
+      },
+      "price": "1.00",
+      "stock": 1
+    }
+  ]
+}

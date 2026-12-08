@@ -1,0 +1,18 @@
+{
+  "name": "jst-doudian-listing",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=24.15.0" },
+  "scripts": {
+    "listing": "node src/cli.mjs",
+    "pipeline": "node src/pipeline.mjs",
+    "dashboard": "node src/dashboard.mjs",
+    "dashboard:task": "node src/dashboard-task.mjs",
+    "browser": "node src/browser.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}

@@ -1,0 +1,35 @@
+# 运行时与数据库（含店铺绑定、执行日志、任务状态）
+.local/
+
+# 内置 Node 运行时
+.runtime/
+
+# 依赖
+node_modules/
+
+# 离线安装资源
+安装资源/
+
+# 打包产物
+*.zip
+
+# 备份（含数据库副本与旧配置）
+.workbuddy/backup/
+
+# SQLite 数据库（任何位置）
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+
+# 系统文件
+.DS_Store
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 环境变量文件（不应提交真实凭证）
+.env
+.env.*
+!.env.example

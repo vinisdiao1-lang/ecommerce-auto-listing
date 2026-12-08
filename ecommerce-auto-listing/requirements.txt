@@ -1,0 +1,4 @@
+# ecommerce-auto-listing 依赖
+
+# 配置解析（可选，缺失时 settings.yaml 会被跳过，但建议安装）
+PyYAML>=6.0

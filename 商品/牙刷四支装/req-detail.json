@@ -1,0 +1,23 @@
+{
+  "requestId": "req-brush-detail-20261208-002",
+  "storageScope": "scope_486a025502f9dcc99cf016a0fa573bb87644d57953a75bf8bd8ba60b9b209423",
+  "capability": "custom-batch-new.generate",
+  "mode": "automatic",
+  "input": {
+    "screenCount": 5,
+    "instructions": "为「软毛牙刷4支装」家庭组合牙刷制作 5 屏竖版商品详情图。产品为四支莫兰迪配色软毛手动牙刷（雾霾蓝、米杏色、哑光黑、橄榄绿），磨砂防滑人体工学手柄，撞色拼接，细密圆头软毛护龈。整体风格干净高级、低饱和莫兰迪色，图文结合，保留手柄品牌字样与笑脸弧形logo，不加水印，不改变产品外观。详情图分别展示：四支装家庭组合一人一色防混用；细密软毛圆头刷丝温和护龈；磨砂防滑人体工学握持；撞色拼接简约颜值；居家与出行使用场景和选购提示。",
+    "productTitle": "软毛牙刷4支装",
+    "productFeature": "四支装家庭组合；莫兰迪四色撞色手柄；细密圆头软毛护龈；磨砂防滑人体工学手柄；笑脸弧形品牌logo",
+    "productImages": [
+      { "type": "local-file", "mediaType": "image", "role": "product", "path": "C:/Users/Administrator/Desktop/自动上架/商品/牙刷四支装/产品图.png" }
+    ],
+    "model": "gpt-image-2.6",
+    "aspectRatio": "3:4",
+    "imageSize": "2K",
+    "copywriting": "need",
+    "richness": "medium",
+    "modelSetting": "none",
+    "mainImageType": "continuous",
+    "lang": "中文"
+  }
+}

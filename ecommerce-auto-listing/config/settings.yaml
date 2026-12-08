@@ -1,0 +1,29 @@
+# ecommerce-auto-listing 运行配置
+# 所有路径/账号均通过环境变量或本文件配置，不硬编码本机用户名。
+
+# 工作台项目根目录（含 src/agent-cli.mjs 的目录）
+# 留空则默认取技能包上一级目录；也可用环境变量 ECOMMERCE_PROJECT_ROOT 覆盖。
+project_root: ""
+
+# Node 执行引擎（可选，默认使用 PATH 中的 node）
+node_executable: ""
+
+# 浏览器后端（默认 node-engine，内部调用 ego-browser）
+browser_backend: "node-engine"
+
+# 宿主 Agent：workbuddy / codex / antigravity（影响日志与提示，不影响执行）
+agent: "workbuddy"
+
+# 默认执行模式：dry-run / draft / publish
+default_mode: "dry-run"
+
+# 批次执行
+batch:
+  max_retries: 2        # 最大重试次数
+  pause_on_human: true  # 登录失效/验证码/风控 → 暂停并提示人工
+
+# 平台绑定文件（相对项目根目录，默认 .local/dashboard-platforms.json）
+platforms_binding: ".local/dashboard-platforms.json"
+
+# 日志与结果目录（相对项目根目录）
+log_dir: ".local/logs"

@@ -1,0 +1,52 @@
+# 字段映射配置（已验证的字段映射，供 AI 与脚本参考，避免每次从零分析页面）
+#
+# 本文件记录「已验证有效的网页操作路径、定位规则和字段映射」，
+# 供 AI 在异常处理与人工介入时参考，确定性操作已固化在 Node 侧脚本中。
+
+# 平台 → 类目与规格字段映射
+categories:
+  douyin:
+    # 已验证类目 → 规格定义（primary=颜色，secondary=尺码/数量）
+    "服装 > 女装 > 棉衣":
+      primary: ["颜色", "颜色分类"]
+      secondary: ["尺码", "尺码大小"]
+      label: "尺码"
+    "个护清洁 > 牙刷":
+      primary: ["颜色", "颜色分类"]
+      secondary: ["数量", "支数", "规格"]
+      label: "数量"
+  kuaituantuan:
+    "女装/女士精品>棉衣/棉服>棉衣/棉服":
+      primary: "颜色"
+      secondary: "尺码"
+    "洗护清洁剂/卫生巾/纸/香薰>口腔护理>常规牙刷/口腔清洁工具":
+      primary: "颜色"
+      secondary: "数量"
+
+# 已验证的页面定位规则（对应 Node 侧 ego-* 模块，供排查参考）
+selectors:
+  douyin:
+    title_input: 'input[placeholder="请输入2-60个字符（1-30个汉字）"]'
+    main_input: 'input[type=file][accept="image/*"]'
+    detail_input: 'input[type=file][accept=".png,.jpg,.jpeg"]'
+    code_input: 'input[placeholder="请输入erp编码"]'
+    stock_input: 'input[placeholder="请输入库存"]'
+  kuaituantuan:
+    title_input: 'input[placeholder="请输入商品名称（商品标题组成：商品描述+规格）"]'
+    description: 'textarea[placeholder="请输入商品简介"]'
+    sku_name: 'input[placeholder="请添加或选择商品规格，如：颜色、尺码等"]'
+    sku_value: 'input[placeholder="请填写子规格"]'
+    group_body: 'textarea[placeholder="请输入活动内容"]'
+    image_picker: 'input[data-testid="beast-core-upload-input"]'
+
+# 商品数据 → 平台字段映射（逻辑映射，具体填写在平台脚本内）
+field_mapping:
+  spu: "SPU 编码"
+  title: "商品标题"
+  categoryPath: "类目路径"
+  attributes: "商品属性"
+  skus:
+    code: "SKU 编码"
+    specs: "规格（颜色/尺码/数量等）"
+    price: "价格"
+    stock: "库存"
