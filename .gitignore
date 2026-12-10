@@ -16,6 +16,9 @@ node_modules/
 # 备份（含数据库副本与旧配置）
 .workbuddy/backup/
 
+# 本地工作日志（含账号/路径/店铺绑定等私有信息）
+.workbuddy/memory/
+
 # SQLite 数据库（任何位置）
 *.sqlite
 *.sqlite-shm

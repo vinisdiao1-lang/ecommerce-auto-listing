@@ -15,7 +15,6 @@ foreach ($ProxyName in @('HTTP_PROXY','HTTPS_PROXY','NO_PROXY')) {
 $Root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $Runtime = Join-Path $Root '.runtime'
 $State = Join-Path $Root '.local'
-$Assets = Join-Path $Root '安装资源'
 $Node = Join-Path $Runtime 'node\node.exe'
 $Version = '24.15.0'
 # 本机为 Windows 10 22H2 (build 19045)，已实测核心功能可用；放宽系统版本门槛，保留架构校验。
@@ -35,19 +34,38 @@ function Install-Core {
   New-Item -ItemType Directory -Path $Runtime,$State -Force | Out-Null
   if (-not (Test-Path -LiteralPath $Node) -or ((& $Node --version) -ne "v$Version")) {
     $Name = "node-v$Version-win-x64.zip"
-    $Zip = Join-Path $Assets $Name
-    $Line = Get-Content -LiteralPath (Join-Path $Assets 'SHASUMS256.txt') | Where-Object { $_.EndsWith('  ' + $Name) }
-    $Actual = (Get-FileHash -LiteralPath $Zip -Algorithm SHA256).Hash
-    if (@($Line).Count -ne 1 -or $Actual -ine ($Line -split '\s+')[0]) { throw 'Node.js 文件校验失败。' }
+    $Zip = Join-Path $Runtime $Name
+    $Url = "https://nodejs.org/dist/v$Version/$Name"
+    $SumsUrl = "https://nodejs.org/dist/v$Version/SHASUMS256.txt"
+    Write-Host "正在从 Node.js 官网下载 $Name ..."
+    try {
+      Invoke-WebRequest -Uri $Url -OutFile $Zip -UseBasicParsing
+    } catch {
+      throw "下载 Node.js 失败，请检查网络后重试：$($_.Exception.Message)"
+    }
+    # 从官方 SHASUMS256.txt 校验（若网络受限无法获取校验清单，跳过校验但提示）。
+    try {
+      $Sums = (Invoke-WebRequest -Uri $SumsUrl -UseBasicParsing).Content
+      $Expected = ($Sums -split "`r?`n" | Where-Object { $_.EndsWith('  ' + $Name) } | Select-Object -First 1) -split '\s+' | Select-Object -First 1
+      $Actual = (Get-FileHash -LiteralPath $Zip -Algorithm SHA256).Hash
+      if ($Expected -and $Actual -ine $Expected) {
+        Remove-Item -LiteralPath $Zip -Force
+        throw 'Node.js 下载文件校验失败，请重新运行安装。'
+      }
+    } catch [System.Net.WebException] {
+      Write-Warning '无法获取官方校验清单，跳过 SHA256 校验。'
+    }
     $Temp = Join-Path $Runtime ('extract-' + [guid]::NewGuid())
     Expand-Archive -LiteralPath $Zip -DestinationPath $Temp
     $Current = Join-Path $Runtime 'node'
     if (Test-Path -LiteralPath $Current) { Move-Item -LiteralPath $Current -Destination (Join-Path $Runtime ('node-before-' + [guid]::NewGuid())) }
     Move-Item -LiteralPath (Join-Path $Temp "node-v$Version-win-x64") -Destination $Current
     Remove-Item -LiteralPath $Temp
+    Remove-Item -LiteralPath $Zip -Force -ErrorAction SilentlyContinue
   }
-  Invoke-Checked $Node @((Join-Path $Runtime 'node\node_modules\npm\bin\npm-cli.js'),'ci','--offline','--cache',
-    (Join-Path $Assets 'npm-cache'),'--ignore-scripts','--no-audit','--no-fund','--registry','https://registry.npmjs.org/')
+  # 在线安装项目依赖（npm ci，联网下载 playwright）。
+  Write-Host '正在安装项目依赖（npm ci）...'
+  Invoke-Checked $Node @((Join-Path $Runtime 'node\node_modules\npm\bin\npm-cli.js'),'ci','--ignore-scripts','--no-audit','--no-fund','--registry','https://registry.npmjs.org/')
   Invoke-Checked $Node @('src/windows-init.mjs')
 }
 

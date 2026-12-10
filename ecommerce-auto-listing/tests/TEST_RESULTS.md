@@ -2,7 +2,7 @@
 
 运行命令：`python3 -m unittest discover -s tests -v`
 
-## 单元测试（10 通过）
+## 单元测试（12 通过）
 
 | 测试 | 结果 |
 | --- | --- |
@@ -16,8 +16,10 @@
 | TestTaskManager.test_dedup | ✅ |
 | TestTaskManager.test_run_batch_success_and_retry | ✅ |
 | TestTaskManager.test_pause_on_human | ✅ |
+| TestPlatformAdapters.test_yxlz_implemented | ✅ |
+| TestPlatformAdapters.test_registry_lists_yxlz | ✅ |
 
-结果：`Ran 10 tests ... OK`
+结果：`Ran 12 tests ... OK`
 
 ## CLI 端到端验证（dry-run，未发布）
 
@@ -25,7 +27,7 @@
 | --- | --- |
 | `run.py list-platforms` | ✅ 列出 4 平台及实现状态 |
 | `run.py doctor` | ✅ node 22.23.4 / ego-browser 0.6.4.31 |
-| `run.py inspect --platform yxlz` | ✅ session-bound（龙川家医院） |
+| `run.py inspect --platform yxlz` | ✅ session-bound（测试店铺） |
 | `run.py inspect --platform jushuitan` | ✅ blocked（待实现） |
 | `run.py submit --platform ktt --mode dry-run`（牙刷） | ✅ simulated，8 张图 |
 | `run.py batch --platform ktt --mode dry-run`（2 商品） | ✅ 2/2 success |
