@@ -68,4 +68,4 @@
 
 ## License
 
-未指定。默认保留所有权利，如需复用请先联系作者。
+[MIT](LICENSE) © 2026 vinisdiao1-lang
