@@ -1,6 +1,11 @@
 # 运行时与数据库（含店铺绑定、执行日志、任务状态）
 .local/
 
+# 用户待上架商品队列（仅保留模板目录）
+products-queue/*
+!products-queue/_TEMPLATE/
+!products-queue/_TEMPLATE/**
+
 # 内置 Node 运行时
 .runtime/
 

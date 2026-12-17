@@ -10,6 +10,7 @@
     "dashboard": "node src/dashboard.mjs",
     "dashboard:task": "node src/dashboard-task.mjs",
     "browser": "node src/browser.mjs",
+    "ktt:auto": "node src/ktt-auto-cli.mjs",
     "test": "node --test"
   },
   "dependencies": {

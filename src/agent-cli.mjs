@@ -16,11 +16,11 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const local = join(root, '.local');
 const workBuddy = process.env.WORKBUDDY_APP || '/Applications/WorkBuddy.app';
 const cliPath = join(workBuddy, 'Contents/Resources/app.asar.unpacked/cli/bin/codebuddy');
-const actions = ['doctor', 'status', 'material', 'plan', 'generate', 'draft', 'ktt-library', 'ktt-group', 'inspect',
+const actions = ['doctor', 'status', 'material', 'plan', 'generate', 'draft', 'ktt-library', 'ktt-group', 'ktt-auto', 'ktt-batch', 'inspect',
   'draft-readback', 'task-show', 'task-resume', 'task-analyze', 'acceptance', 'yxlz-listing'];
 const platforms = {
   doudian: { remote: 'verified-single-sku-apparel-draft' },
-  ktt: { remote: 'library-verified-group-preview-unverified' },
+  ktt: { remote: 'library-and-preview-verified-multi-sku' },
   jushuitan: { remote: 'not-implemented' },
   yxlz: { remote: 'listing-verified' },
 };
@@ -156,7 +156,7 @@ async function dispatch(action, input, step) {
     });
   }
 
-  const platform = input.platform ?? (['ktt-library', 'ktt-group'].includes(action) ? 'ktt' : 'doudian');
+  const platform = input.platform ?? (['ktt-library', 'ktt-group', 'ktt-auto', 'ktt-batch'].includes(action) ? 'ktt' : 'doudian');
   if (!Object.hasOwn(platforms, platform)) throw new Error('platform 必须是 doudian、ktt、jushuitan 或 yxlz。');
   if (platform === 'yxlz') {
     if (action === 'inspect') return step('inspect-yxlz-session', async () => {
@@ -191,6 +191,31 @@ async function dispatch(action, input, step) {
   }
   if (platform === 'jushuitan') return { state: 'blocked', reason: 'JUSHUITAN_NOT_IMPLEMENTED' };
   const args = await step('read-shared-platform-binding', () => target(platform, input));
+  if (action === 'ktt-auto') {
+    if (platform !== 'ktt') throw new Error('ktt-auto 仅用于快团团。');
+    const { runKttAutoProduct } = await import('./ktt-auto-listing.mjs');
+    return step('ktt-auto-product', () => runKttAutoProduct({
+      folder: folder(input),
+      args,
+      dryRun: input.execute !== true,
+      savePreview: input.savePreview !== false,
+      force: input.force === true,
+    }));
+  }
+  if (action === 'ktt-batch') {
+    if (platform !== 'ktt') throw new Error('ktt-batch 仅用于快团团。');
+    const batchDir = required(input.batchDir ?? input.folder, '批量商品目录');
+    if (!isAbsolute(batchDir)) throw new Error('批量商品目录须使用绝对路径。');
+    const { runKttAutoBatch } = await import('./ktt-auto-listing.mjs');
+    return step('ktt-auto-batch', () => runKttAutoBatch({
+      batchDir,
+      args,
+      dryRun: input.execute !== true,
+      savePreview: input.savePreview !== false,
+      maxRetries: Number.isInteger(input.maxRetries) ? input.maxRetries : 1,
+      force: input.force === true,
+    }));
+  }
   if (action === 'ktt-group') {
     if (platform !== 'ktt') throw new Error('团购图文仅用于快团团。');
     const { prepareKttGroup } = await import('./ego-ktt-group.mjs');
@@ -200,12 +225,12 @@ async function dispatch(action, input, step) {
     if (platform !== 'ktt') throw new Error('商品库动作仅用于快团团。');
     const product = await step('read-prepared-material', () => readProduct(folder(input)));
     if (input.execute !== true) {
-      const { kttLibraryInput } = await import('./ego-ktt-library.mjs');
-      const payload = kttLibraryInput(product);
-      return { state: 'simulated', title: payload.title, code: payload.code, images: payload.paths.length };
+      const { kttFlexibleLibraryInput, kttLibraryInput } = await import('./ego-ktt-library.mjs');
+      const payload = input.flexible ? kttFlexibleLibraryInput(product) : kttLibraryInput(product);
+      return { state: 'simulated', title: payload.title, code: payload.code, skus: payload.skus.length, images: payload.paths.length };
     }
     const { registerKttLibraryProduct } = await import('./ktt-library-store.mjs');
-    return step('save-ktt-library-and-read-back', () => registerKttLibraryProduct({ product, args }));
+    return step('save-ktt-library-and-read-back', () => registerKttLibraryProduct({ product, args, flexible: input.flexible === true }));
   }
   if (action === 'inspect') return step('inspect-merchant', () => inspect(platform, input, args));
   if (action === 'draft-readback') {
@@ -255,7 +280,8 @@ async function inputObject(path) {
     text = await readFile(path, 'utf8');
     if (text.length > 1_000_000) throw new Error('JSON 参数超过 1 MB。');
   }
-  const result = JSON.parse(text);
+  // Strip UTF-8 BOM produced by Windows PowerShell Set-Content -Encoding UTF8.
+  const result = JSON.parse(text.replace(/^\uFEFF/, ''));
   if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('输入应为 JSON 对象。');
   return result;
 }

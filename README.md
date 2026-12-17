@@ -7,7 +7,7 @@
 | 平台 | 状态 | 能力 |
 | --- | --- | --- |
 | 抖店（douyin） | ✅ 已验证 | 单 SKU 服装→女装→棉衣 草稿 |
-| 快团团（kuaituantuan） | ✅ 已验证 | 商品库入库 + 团购图文编辑 |
+| 快团团（kuaituantuan） | ✅ 已验证 | **多品类多 SKU 自动入库 + 小红书风图文 + 自动点击「保存预览」回读**（支持批量、断点续传、防重复） |
 | 优享丽州（yxlz） | ✅ 已验证 | 会话绑定 + 自动上架 |
 | 聚水潭（jushuitan） | ⏳ 待实现 | — |
 
@@ -32,8 +32,21 @@
 3. 双击 `03-Connect-Shop.cmd` —— 选择平台、填店铺名、登录验证
 4. 双击 `02-Start.cmd` —— 启动本地工作台
 5. `04-Check.cmd` 自检
+6. 批量快团团自动上架（入库 + 小红书图文 + 保存预览）：在 WorkBuddy 对话里直接发图片文件夹，或在 PowerShell 运行 `.\scripts\ktt-auto.cmd batch ".\products-queue"`（详见 [快团团自动上架系统说明](快团团自动上架系统说明.md)）
 
-详细说明见 [安装说明](先读我.md)。
+## 已有用户如何更新
+
+> 更新**不会**影响 `.local/` 下的店铺绑定、浏览器登录态和历史任务数据。
+
+- **如果你之前是用 `git clone` 安装的（推荐）**：
+  - **Windows**：在项目目录打开终端运行 `git pull --ff-only`，然后双击 **`06-Update.cmd`**（自动同步依赖并把最新 WorkBuddy 技能更新到 `%USERPROFILE%\.workbuddy\skills\`）；更新完成后重启一次 WorkBuddy 即可。
+  - **macOS**：运行 `git pull --ff-only && bash 06-Update.command`。
+- **如果你之前是下载 ZIP 解压安装的**：
+  1. 重新下载最新 ZIP 并解压覆盖代码文件（**保留原来的 `.local` 和 `.runtime` 文件夹不要删**）
+  2. 双击 **`06-Update.cmd`**（或运行 `.\01-Install.cmd -NoApps`）重新同步依赖与 WorkBuddy 技能
+  3. 重启 WorkBuddy，运行 `04-Check.cmd` 自检确认通过
+
+详细说明见 [安装说明](先读我.md) 和 [快团团自动上架系统说明](快团团自动上架系统说明.md)。
 
 ## 目录结构
 

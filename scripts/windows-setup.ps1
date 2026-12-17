@@ -1,5 +1,5 @@
 ﻿param(
-  [ValidateSet('install','start','doctor','bind','software')][string]$Action = 'install',
+  [ValidateSet('install','start','doctor','bind','software','update')][string]$Action = 'install',
   [switch]$NoApps, [switch]$NoOpen
 )
 $ErrorActionPreference = 'Stop'
@@ -164,8 +164,26 @@ function Start-Panel {
   throw '启动失败，请检查 .local\dashboard-error.log。'
 }
 
+function Update-Project {
+  if (Test-Path -LiteralPath (Join-Path $Root '.git')) {
+    if (Get-Command 'git.exe' -ErrorAction SilentlyContinue) {
+      Write-Host '正在拉取 GitHub 最新代码（.local 登录态与数据不受影响）...'
+      Invoke-Checked 'git.exe' @('pull', '--ff-only')
+    } else {
+      Write-Warning '未检测到 git，跳过代码拉取；将直接同步依赖与 WorkBuddy 技能。'
+    }
+  } else {
+    Write-Host '当前目录为 ZIP 解压版，将直接同步依赖与最新 WorkBuddy 技能（保留 .local 数据）。'
+  }
+  Install-Core
+  Install-Skills
+  Invoke-Checked $Node @('src/agent-cli.mjs','doctor','--agent','local')
+  Write-Host '更新完成！原有店铺绑定、登录态与任务数据已保留。若 WorkBuddy 正在运行，请重启 WorkBuddy 以加载最新技能。'
+}
+
 switch ($Action) {
   'install' { Install-Core; if (-not $NoApps) { Install-Apps }; Install-Skills; Write-Host '安装完成。请运行 02-Start.cmd。' }
+  'update' { Update-Project }
   'software' { Install-Apps }
   default {
     if (-not (Test-Path -LiteralPath $Node)) { throw '请先运行 01-Install.cmd。' }

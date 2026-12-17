@@ -14,8 +14,9 @@ description: 使用本机商品上架工作台处理电商素材、琳琅 AI 一
 | 工作台任务待分析或可恢复 | 用 `task-show` 看实际图片，再以 `task-analyze` 传原 `id` 和 `analysis:{features,scenario,unknowns}`；可恢复的原任务用 `task-resume` |
 | 先校验、再出图 | `plan` 或 `generate`，传 `folder` 与 `analysis`。用户指定全能图片 G2.6 的一键主图、详情页各 1 张时传 `imageWorkflow:"one-click-g26"`。继续查询时复用完全相同参数；结果为 `images-ready` 后核对实图，用返回的素材 `folder` 继续 |
 | 抖店草稿 | 先以 `draft` 本地校验，传 `folder`、`platform:"doudian"`、`kind:"prepared"`。用户要求保存时加 `execute:true`。凭 `draft-readback` 和 `remoteId` 核对已保存草稿 |
-| 快团团商品库 | `ktt-library` 传准备好的 `folder`，用户要求保存时加 `execute:true` |
-| 快团团团购介绍 | `ktt-group` 传商品库完整标题 `productTitle`、活动标题 `title`、`analysis`、`opening`、`recommendation`、`tips` 和有序图片绝对路径 `images`。用户要求编辑时加 `execute:true` |
+| 快团团商品库 | `ktt-library` 传准备好的 `folder`，多品类/多 SKU 传 `flexible:true`，用户要求保存时加 `execute:true` |
+| 快团团团购介绍 | `ktt-group` 传商品库完整标题 `productTitle`、活动标题 `title`、`analysis`，支持经典三段（`opening`/`recommendation`/`tips`+`images`）或小红书风多段交替 `blocks`；传 `savePreview:true` 会在回读后点击「保存预览」并校验「预览中」卡片（绝不点「发布」）。用户要求编辑时加 `execute:true` |
+| 快团团自动上架（单品/批量） | `ktt-auto`（单目录 `folder`）或 `ktt-batch`（批量父目录 `batchDir`），也可直接运行 `npm run ktt:auto -- run/batch/init/status`。内置图片规范化、多品类多 SKU 入库、小红书图文、保存预览回读、SQLite 断点续传与防重复；传 `execute:true` 执行写入，省略时为 dry-run |
 | 检查平台会话 | `inspect` 传 `platform`。默认沿用本机绑定，已有会话可明确提供 `shop`、`space`、`page` |
 
 先看原产品图和资料。设计参考图用于风格，新任务默认主图 1:1、详情图 9:16。快团团开场写目标人群在真实场景下的具体顾虑，推荐段用已核实的实物特征回应，可适当加贴合场景的表情。团购正文按开场文字、主图、推荐段、详情图、选购提示排列。保存前确认生成图保留实际花纹、颜色、外观和规格。

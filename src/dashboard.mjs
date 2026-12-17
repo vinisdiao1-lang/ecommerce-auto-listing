@@ -130,7 +130,7 @@ async function platformStatus(config) {
     ktt: {
       ready: Boolean(config.ktt?.space && config.ktt?.page && config.ktt?.shop),
       reason: config.ktt?.space && config.ktt?.page && config.ktt?.shop
-        ? `已绑定 ${config.ktt.shop}，支持女装棉服单 SKU 自动入商品库。`
+        ? `已绑定 ${config.ktt.shop}，支持多品类多 SKU 自动入库、团购图文及保存预览。`
         : '可先登记商品任务，保存到商品库前需要绑定快团团会话。',
       loginUrl: config.ktt ? undefined : 'https://ktt.pinduoduo.com/login',
     },
@@ -219,7 +219,7 @@ async function processJob(row) {
     }
     if (row.platform === 'ktt') {
       const { registerKttLibraryProduct } = await import('./ktt-library-store.mjs');
-      const result = await registerKttLibraryProduct({ product: prepared ?? await readProduct(preparedFolder), args: config });
+      const result = await registerKttLibraryProduct({ product: prepared ?? await readProduct(preparedFolder), args: config, flexible: true });
       if (result.state === 'library-verified') {
         save(row, 'library-verified', result.reused ? '复用已核验的快团团商品库记录。' : '已保存到快团团商品库并核对。',
           { assets, remoteId: result.materialId });
@@ -252,11 +252,22 @@ async function editGroup(row, input) {
   const { prepareKttGroup } = await import('./ego-ktt-group.mjs');
   const group = await prepareKttGroup({
     args: configured,
-    input: { productTitle: row.title, title: input?.title, opening: input?.opening, recommendation: input?.recommendation,
-      tips: input?.tips, analysis: input?.analysis ?? jobInput(row).analysis, images: result.assets.map(({ path }) => path) },
+    input: {
+      productTitle: row.title,
+      title: input?.title,
+      opening: input?.opening,
+      recommendation: input?.recommendation,
+      tips: input?.tips,
+      blocks: input?.blocks,
+      savePreview: input?.savePreview === true,
+      analysis: input?.analysis ?? jobInput(row).analysis,
+      images: result.assets.map(({ path }) => path),
+    },
     execute: true,
   });
-  if (group.state === 'group-editor-ready') {
+  if (group.state === 'group-preview-verified') {
+    save(row, row.state, '商品库已核验，团购图文已点击「保存预览」并回读为预览中（未发布）。', { ...result, group });
+  } else if (group.state === 'group-editor-ready') {
     save(row, row.state, '商品库已核验，团购图文已填写，待你在快团团核对。', { ...result, group });
   }
   return group;

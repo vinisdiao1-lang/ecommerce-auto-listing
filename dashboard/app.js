@@ -815,14 +815,19 @@ async function submitGroup(event) {
         opening: groupForm.elements.opening.value.trim(),
         recommendation: groupForm.elements.recommendation.value.trim(),
         tips: groupForm.elements.tips.value.trim(),
+        savePreview: Boolean(groupForm.elements.savePreview?.checked),
         analysis: { features: groupForm.elements.features.value.trim(), scenario: groupForm.elements.scenario.value.trim() },
       }),
-      signal: AbortSignal.timeout(170000),
+      signal: AbortSignal.timeout(210000),
     });
     const { group } = await jsonResponse(response, '团购图文填写失败。');
-    if (group?.state !== 'group-editor-ready') throw new Error(group?.detail ?? '请核对快团团浏览器状态。');
+    if (!['group-editor-ready', 'group-preview-verified'].includes(group?.state)) {
+      throw new Error(group?.detail ?? '请核对快团团浏览器状态。');
+    }
     groupMessage.dataset.kind = 'success';
-    groupMessage.textContent = `活动标题、正文和 ${group.images} 张图已填好。请切到 ego(lite) 查看编辑页。`;
+    groupMessage.textContent = group.state === 'group-preview-verified'
+      ? `已完成「保存预览」并回读为预览中（含 ${group.images} 张图），未正式发布。`
+      : `活动标题、正文和 ${group.images} 张图已填好。请切到 ego(lite) 查看编辑页。`;
     void refreshStatus();
   } catch (error) {
     groupMessage.dataset.kind = 'error';

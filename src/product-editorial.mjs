@@ -28,6 +28,48 @@ export function readGroupCopy(input) {
   return parts;
 }
 
+export function assertEditorialSafe(text, label = '文案') {
+  if (typeof text !== 'string' || !text.trim()) throw new Error(`${label}不能为空。`);
+  if (inflated.test(text)) {
+    throw new Error('团购图文含绝对化、促销压力或未核实口碑表述，请改成具体、自然的商品描述。');
+  }
+  return text.trim();
+}
+
+export function readGroupBlocks(input) {
+  const title = field(input, 'title', '活动标题', 200);
+  assertEditorialSafe(title, '活动标题');
+  if (!Array.isArray(input?.blocks) || !input.blocks.length) {
+    throw new Error('blocks 需为非空图文模块数组。');
+  }
+  if (input.blocks.length > 30) {
+    throw new Error('团购图文模块最多 30 个。');
+  }
+  let textCount = 0;
+  let imageCount = 0;
+  const blocks = input.blocks.map((block, index) => {
+    if (!block || !['text', 'image'].includes(block.kind)) {
+      throw new Error(`第 ${index + 1} 个图文模块 kind 必须为 text 或 image。`);
+    }
+    if (block.kind === 'text') {
+      const value = typeof block.value === 'string' ? block.value.trim() : '';
+      if (!value || value.length > 1000) {
+        throw new Error(`第 ${index + 1} 个文字模块不能为空且最多 1000 字。`);
+      }
+      assertEditorialSafe(value, `第 ${index + 1} 个文字模块`);
+      textCount += 1;
+      return { kind: 'text', value };
+    }
+    const value = typeof block.value === 'string' ? block.value.trim() : '';
+    if (!value) throw new Error(`第 ${index + 1} 个图片模块路径不能为空。`);
+    imageCount += 1;
+    return { kind: 'image', value };
+  });
+  if (!textCount) throw new Error('团购图文至少需要一段文字说明。');
+  if (!imageCount || imageCount > 9) throw new Error('团购图文需要 1 至 9 张商品图片。');
+  return { title, blocks };
+}
+
 export function groupBlocks(parts, images) {
   return [
     { kind: 'text', value: parts[0] },

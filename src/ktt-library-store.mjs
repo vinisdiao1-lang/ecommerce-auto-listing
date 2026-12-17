@@ -1,11 +1,20 @@
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
-import { kttLibraryInput, readKttLibraryProduct, saveKttLibraryProduct } from './ego-ktt-library.mjs';
+import {
+  kttFlexibleLibraryInput,
+  kttLibraryInput,
+  readKttLibraryProduct,
+  readKttLibraryProductFlexible,
+  saveKttLibraryProduct,
+  saveKttLibraryProductFlexible,
+} from './ego-ktt-library.mjs';
 
 const databasePath = fileURLToPath(new URL('../.local/listing.sqlite', import.meta.url));
 
-export async function registerKttLibraryProduct({ product, args }) {
-  const { code } = kttLibraryInput(product);
+export async function registerKttLibraryProduct({ product, args, flexible = false }) {
+  const { code } = flexible ? kttFlexibleLibraryInput(product) : kttLibraryInput(product);
+  const saveFn = flexible ? saveKttLibraryProductFlexible : saveKttLibraryProduct;
+  const readFn = flexible ? readKttLibraryProductFlexible : readKttLibraryProduct;
   const shop = args.shop?.trim();
   if (!shop) throw new Error('需要指定已授权的快团团店铺。');
   const db = new DatabaseSync(databasePath, { timeout: 5000 });
@@ -37,12 +46,12 @@ export async function registerKttLibraryProduct({ product, args }) {
       }
       const evidence = JSON.parse(existing.evidence_json);
       if (existing.state === 'save-intent') {
-        return verified(await readKttLibraryProduct(input), evidence);
+        return verified(await readFn(input), evidence);
       }
       return { state: 'library-verified', reused: true, code, materialId: evidence.materialId, evidence };
     }
     let prepared;
-    const saved = await saveKttLibraryProduct({
+    const saved = await saveFn({
       ...input,
       onSave(evidence) {
         db.prepare(`INSERT INTO ktt_library_runs (shop,code,title,fingerprint,state,evidence_json,updated_at)
